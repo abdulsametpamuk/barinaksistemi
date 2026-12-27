@@ -1,0 +1,37 @@
+@model BarinakApp.ViewModels.BasvuruOlusturViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = $"{h.Ad} için başvuru";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-3">Sahiplenme Başvurusu</h1>
+        <div class="card shadow-sm">
+            <div class="row g-0">
+                <div class="col-md-5">
+                    <img src="@(h.FotoUrl ?? Gosterim.VarsayilanFoto)" alt="@h.Ad" class="img-fluid h-100 w-100 rounded-start" style="object-fit: cover; min-height: 200px" />
+                </div>
+                <div class="col-md-7">
+                    <div class="card-body">
+                        <h2 class="h4 card-title">@h.Ad</h2>
+                        <p class="text-muted mb-2">@h.TurAd · @h.CinsAd</p>
+                        <p class="mb-3">
+                            @Gosterim.Cinsiyet(h.Cinsiyet) · @Gosterim.Yas(h.DogumTarihi)<br />
+                            <span class="text-muted">@h.BarinakAd</span>
+                        </p>
+                        <div class="alert alert-light border small">
+                            Başvurunuz barınak personeline iletilecek. Değerlendirme sonucunu
+                            <strong>Başvurularım</strong> sayfasından takip edebilirsiniz.
+                            Beklemedeki başvurunuzu istediğiniz zaman iptal edebilirsiniz.
+                        </div>
+                        <form asp-action="Olustur" asp-route-hayvanId="@h.HayvanId" method="post">
+                            <button type="submit" class="btn btn-primary">Başvuruyu Gönder</button>
+                            <a asp-controller="Vitrin" asp-action="Detay" asp-route-id="@h.HayvanId" class="btn btn-link">Vazgeç</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

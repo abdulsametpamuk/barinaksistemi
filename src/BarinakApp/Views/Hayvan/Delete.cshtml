@@ -1,0 +1,33 @@
+@model BarinakApp.ViewModels.HayvanDetayViewModel
+@{
+    ViewData["Title"] = "Hayvan Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Hayvan Sil: @Model.Hayvan.Ad</h1>
+        <div class="card shadow-sm @(Model.Silinebilir ? "border-danger" : "")">
+            <div class="card-body">
+                <partial name="_Bilgi" model="Model" />
+                <hr />
+                @if (Model.Silinebilir)
+                {
+                    <p class="text-danger fw-semibold mb-1">Bu hayvanı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+                    <p class="small text-muted">Hayvana ait fotoğraflar, sağlık kayıtları ve durum geçmişi de silinecek.</p>
+                    <form asp-action="Delete" asp-route-id="@Model.Hayvan.HayvanId" method="post">
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                        <a asp-action="Details" asp-route-id="@Model.Hayvan.HayvanId" class="btn btn-link">Vazgeç</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-3">
+                        Bu hayvan için <strong>@Model.BasvuruSayisi sahiplenme başvurusu</strong> kayıtlı olduğu için silinemez.
+                        Kaydı arşivlemek için durumunu değiştirebilirsiniz.
+                    </div>
+                    <a asp-action="Details" asp-route-id="@Model.Hayvan.HayvanId" class="btn btn-secondary">Detaya dön</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

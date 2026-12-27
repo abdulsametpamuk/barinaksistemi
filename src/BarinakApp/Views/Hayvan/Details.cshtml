@@ -1,0 +1,115 @@
+@model BarinakApp.ViewModels.HayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0">@h.Ad <span class="badge @HayvanDurumlari.Renk(h.Durum) fs-6 align-middle">@h.Durum</span></h1>
+    <div>
+        <a asp-action="Edit" asp-route-id="@h.HayvanId" class="btn btn-outline-primary">Düzenle</a>
+        @if (h.Durum != HayvanDurumlari.Sahiplendirildi)
+        {
+            <a asp-action="Transfer" asp-route-id="@h.HayvanId" class="btn btn-outline-secondary">Transfer</a>
+        }
+        <a asp-action="Delete" asp-route-id="@h.HayvanId" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header">Bilgiler</div>
+            <div class="card-body"><partial name="_Bilgi" model="Model" /></div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Sağlık kayıtları (@Model.SaglikKaydiSayisi)</span>
+                <a asp-controller="SaglikKaydi" asp-action="Create" asp-route-hayvanId="@h.HayvanId" class="btn btn-sm btn-primary">+ Ekle</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var s in Model.SonSaglikKayitlari)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <span class="fw-semibold">@s.Tarih.ToString("dd.MM.yyyy")</span> · @s.Tip
+                            @if (!string.IsNullOrEmpty(s.Aciklama)) { <div class="small text-muted">@s.Aciklama</div> }
+                        </div>
+                        <span class="text-nowrap">
+                            <a asp-controller="SaglikKaydi" asp-action="Edit" asp-route-id="@s.KayitId" class="btn btn-sm btn-outline-primary py-0">Düzenle</a>
+                            <a asp-controller="SaglikKaydi" asp-action="Delete" asp-route-id="@s.KayitId" class="btn btn-sm btn-outline-danger py-0">Sil</a>
+                        </span>
+                    </li>
+                }
+                @if (Model.SonSaglikKayitlari.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Sağlık kaydı yok.</li>
+                }
+            </ul>
+            @if (Model.SaglikKaydiSayisi > Model.SonSaglikKayitlari.Count)
+            {
+                <div class="card-footer text-end">
+                    <a asp-controller="SaglikKaydi" asp-action="Index" asp-route-hayvanId="@h.HayvanId" class="small">Tüm kayıtları gör (@Model.SaglikKaydiSayisi)</a>
+                </div>
+            }
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header">Durum geçmişi</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var g in Model.DurumGecmisi)
+                {
+                    <li class="list-group-item small">
+                        @g.Zaman.ToString("dd.MM.yyyy HH:mm") — @(g.Eski ?? "(yeni kayıt)") &rarr; <strong>@g.Yeni</strong>
+                    </li>
+                }
+                @if (Model.DurumGecmisi.Count == 0)
+                {
+                    <li class="list-group-item text-muted small">Kayıt yok (durum değişiklikleri veritabanı trigger'ı ile buraya yazılacak).</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header">Fotoğraflar (@Model.Fotolar.Count)</div>
+            <div class="card-body">
+                @if (Model.Fotolar.Count == 0)
+                {
+                    <img src="@Gosterim.VarsayilanFoto" alt="Fotoğraf yok" class="img-fluid rounded mb-3" style="max-height: 220px" />
+                }
+                <div class="row g-2 mb-3">
+                    @foreach (var foto in Model.Fotolar)
+                    {
+                        <div class="col-6 col-md-4">
+                            <div class="position-relative">
+                                <img src="@foto.Url" alt="@h.Ad" class="hayvan-foto rounded border" />
+                                <form asp-action="FotoSil" asp-route-id="@h.HayvanId" method="post" class="position-absolute top-0 end-0 m-1">
+                                    <input type="hidden" name="fotoId" value="@foto.FotoId" />
+                                    <button type="submit" class="btn btn-sm btn-danger py-0 px-2" title="Fotoğrafı sil" aria-label="Fotoğrafı sil">&times;</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <form asp-action="FotoEkle" asp-route-id="@h.HayvanId" method="post" enctype="multipart/form-data" class="border-top pt-3">
+                    <h2 class="h6">Fotoğraf ekle</h2>
+                    <div class="mb-2">
+                        <label for="dosya" class="form-label small mb-1">Bilgisayardan yükle (JPG, PNG, WEBP, GIF — en fazla 5 MB)</label>
+                        <input type="file" id="dosya" name="dosya" class="form-control" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                    </div>
+                    <div class="mb-2">
+                        <label for="url" class="form-label small mb-1">veya fotoğraf adresi</label>
+                        <input type="text" id="url" name="url" class="form-control" placeholder="https://... veya /uploads/hayvanlar/..." maxlength="500" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link mt-3 px-0">&larr; Hayvan listesine dön</a>

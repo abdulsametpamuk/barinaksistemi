@@ -1,0 +1,55 @@
+@model BarinakApp.ViewModels.VitrinKart
+@*
+    Vitrin / ana sayfa hayvan kartı (Stitch: card-action).
+    Kartın tamamı detay sayfasına gider; alttaki buton role göre değişir.
+*@
+@{
+    var h = Model;
+    var yonetici = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Personel);
+}
+<article class="hayvan-kart">
+    <div class="hayvan-kart-foto">
+        <img src="@(h.FotoUrl ?? Gosterim.VarsayilanFoto)" alt="@h.Ad — @h.TurAd, @h.CinsAd" loading="lazy" />
+        @if (h.Durum == HayvanDurumlari.Basvuruda)
+        {
+            <span class="badge text-bg-info" title="Bu dost için başvuru var; siz de başvurabilirsiniz.">Başvuru var</span>
+        }
+    </div>
+    <div class="hayvan-kart-govde">
+        <header class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <h3><a asp-controller="Vitrin" asp-action="Detay" asp-route-id="@h.HayvanId">@h.Ad</a></h3>
+                <p class="mb-0 text-muted">@h.TurAd • @h.CinsAd</p>
+            </div>
+            <span class="rozet rozet-terra tabular">@Gosterim.Yas(h.DogumTarihi)</span>
+        </header>
+
+        <div class="d-flex flex-column gap-2">
+            <p class="hayvan-kart-konum">
+                <span class="ikon" aria-hidden="true">location_on</span>
+                <span>@Gosterim.Cinsiyet(h.Cinsiyet) • @h.BarinakAd</span>
+            </p>
+            @if (h.Asili)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="rozet rozet-yesil"><span class="ikon" aria-hidden="true">check_circle</span>Aşılı</span>
+                </div>
+            }
+        </div>
+
+        <div class="kart-eylem pt-2">
+            @if (yonetici)
+            {
+                <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@h.HayvanId" class="btn btn-outline-secondary w-100">
+                    <span class="ikon" aria-hidden="true">edit_note</span>Yönetim sayfası
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Basvuru" asp-action="Olustur" asp-route-hayvanId="@h.HayvanId" class="btn btn-primary w-100 py-2">
+                    <span class="ikon" aria-hidden="true">pets</span>Sahiplen
+                </a>
+            }
+        </div>
+    </div>
+</article>

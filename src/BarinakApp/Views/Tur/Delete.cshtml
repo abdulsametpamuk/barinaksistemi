@@ -1,0 +1,33 @@
+@model BarinakApp.ViewModels.TurDetayViewModel
+@{
+    ViewData["Title"] = "Tür Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <h1 class="h3 mb-3">Tür Sil</h1>
+        <div class="card shadow-sm @(Model.Silinebilir ? "border-danger" : "")">
+            <div class="card-body">
+                <partial name="_Bilgi" model="Model" />
+                <hr />
+                @if (Model.Silinebilir)
+                {
+                    <p class="text-danger fw-semibold">Bu türü silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+                    <form asp-action="Delete" asp-route-id="@Model.Tur.TurId" method="post">
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-3">
+                        Bu türe bağlı <strong>@Model.Tur.CinsSayisi cins</strong> var.
+                        Tür silinmeden önce bu cinslerin silinmesi gerekir.
+                    </div>
+                    <a asp-action="Details" asp-route-id="@Model.Tur.TurId" class="btn btn-secondary">Cinsleri gör</a>
+                    <a asp-action="Index" class="btn btn-link">Listeye dön</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

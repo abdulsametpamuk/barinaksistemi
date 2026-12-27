@@ -1,0 +1,107 @@
+@model BarinakApp.ViewModels.BasvuruDetayViewModel
+@{
+    var b = Model.Basvuru;
+    ViewData["Title"] = $"Başvuru #{b.BasvuruId}";
+}
+
+<a asp-action="Index" class="btn btn-link px-0 mb-2">&larr; Başvurular</a>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h1 class="h3 mb-0">Başvuru #@b.BasvuruId <span class="badge @BasvuruDurumlari.Renk(b.Durum) fs-6 align-middle">@b.Durum</span></h1>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Hayvan</div>
+            <img src="@(b.FotoUrl ?? Gosterim.VarsayilanFoto)" alt="@b.HayvanAd" class="hayvan-foto" />
+            <div class="card-body">
+                <h2 class="h5">@b.HayvanAd</h2>
+                <p class="small text-muted mb-2">@b.TurAd · @b.CinsAd · @b.BarinakAd</p>
+                <p class="mb-2">Hayvanın durumu: <span class="badge @HayvanDurumlari.Renk(b.HayvanDurum)">@b.HayvanDurum</span></p>
+                <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@b.HayvanId" class="small">Hayvan kaydına git</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Başvuran</div>
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Ad Soyad</dt>
+                    <dd>@b.BasvuranAdSoyad</dd>
+                    <dt>E-posta</dt>
+                    <dd><a href="mailto:@b.BasvuranEmail">@b.BasvuranEmail</a></dd>
+                    <dt>Telefon</dt>
+                    <dd>@(b.BasvuranTelefon ?? "-")</dd>
+                    <dt>Başvuru tarihi</dt>
+                    <dd class="mb-0">@b.Tarih.ToString("dd.MM.yyyy HH:mm")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Karar</div>
+            <div class="card-body">
+                @if (!b.Beklemede)
+                {
+                    <p class="mb-1">Bu başvuru <strong>@b.Durum.ToLower()</strong>.</p>
+                    <p class="small text-muted mb-0">Değerlendiren: @(b.DegerlendirenAdSoyad ?? "-")</p>
+                }
+                else if (!Model.KararVerebilir)
+                {
+                    <div class="alert alert-warning small mb-0">
+                        Personel kaydınız olmadığı için karar veremezsiniz (<code>basvuru.degerlendiren_id</code> personel tablosuna bağlıdır).
+                    </div>
+                }
+                else
+                {
+                    @if (Model.HayvanZatenOnayli)
+                    {
+                        <div class="alert alert-warning small">Bu hayvanın onaylanmış başka bir başvurusu var; bu başvuru sadece reddedilebilir.</div>
+                    }
+                    <div class="d-grid gap-2">
+                        @if (!Model.HayvanZatenOnayli)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@b.BasvuruId" method="post"
+                                  onsubmit="return confirm('Bu başvuruyu onaylamak istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-success w-100">Onayla</button>
+                            </form>
+                        }
+                        <form asp-action="Reddet" asp-route-id="@b.BasvuruId" method="post"
+                              onsubmit="return confirm('Bu başvuruyu reddetmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-outline-danger w-100">Reddet</button>
+                        </form>
+                    </div>
+                    <p class="small text-muted mt-3 mb-0">
+                        Karar sonrası hayvanın durumu veritabanı kurallarına (trigger) göre güncellenir.
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mt-4">Aynı hayvana yapılan diğer başvurular (@Model.AyniHayvanaDigerleri.Count)</h2>
+@if (Model.AyniHayvanaDigerleri.Count == 0)
+{
+    <p class="text-muted">Başka başvuru yok.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var d in Model.AyniHayvanaDigerleri)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <a asp-action="Detay" asp-route-id="@d.BasvuruId">#@d.BasvuruId</a> — @d.BasvuranAdSoyad
+                    <span class="small text-muted">(@d.Tarih.ToString("dd.MM.yyyy"))</span>
+                </span>
+                <span class="badge @BasvuruDurumlari.Renk(d.Durum)">@d.Durum</span>
+            </li>
+        }
+    </ul>
+}

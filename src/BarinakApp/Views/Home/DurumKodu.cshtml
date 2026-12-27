@@ -1,0 +1,24 @@
+@model int
+@{
+    var bulunamadi = Model == 404;
+    ViewData["Title"] = bulunamadi ? "Sayfa bulunamadı" : $"Hata {Model}";
+}
+
+<div class="bos-durum my-md-4 py-5">
+    <span class="madalyon madalyon-lg"><span class="ikon" aria-hidden="true">@(bulunamadi ? "search_off" : "error")</span></span>
+    <p class="display-baslik text-body m-0 tabular">@Model</p>
+    @if (bulunamadi)
+    {
+        <h1>Aradığınız sayfa bulunamadı</h1>
+        <p>Adres yanlış yazılmış ya da kayıt silinmiş olabilir.</p>
+    }
+    else
+    {
+        <h1>İstek işlenemedi</h1>
+        <p>Lütfen biraz sonra tekrar deneyin.</p>
+    }
+    <div class="d-flex flex-wrap gap-2 justify-content-center">
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index"><span class="ikon" aria-hidden="true">home</span>Ana sayfaya dön</a>
+        <a class="btn btn-outline-secondary" asp-controller="Vitrin" asp-action="Index">Dostları gör</a>
+    </div>
+</div>

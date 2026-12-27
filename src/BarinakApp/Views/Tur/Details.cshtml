@@ -1,0 +1,47 @@
+@model BarinakApp.ViewModels.TurDetayViewModel
+@{
+    ViewData["Title"] = Model.Tur.Ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.Tur.Ad</h1>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Tur.TurId" class="btn btn-outline-primary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Tur.TurId" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header">Tür Bilgileri</div>
+            <div class="card-body"><partial name="_Bilgi" model="Model" /></div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Cinsler (@Model.Cinsler.Count)</span>
+                <a asp-controller="Cins" asp-action="Create" asp-route-turId="@Model.Tur.TurId" class="btn btn-sm btn-primary">+ Cins Ekle</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var c in Model.Cinsler)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>@c.Ad <span class="text-muted small">(@c.HayvanSayisi hayvan)</span></span>
+                        <span class="text-nowrap">
+                            <a asp-controller="Cins" asp-action="Edit" asp-route-id="@c.CinsId" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-controller="Cins" asp-action="Delete" asp-route-id="@c.CinsId" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </span>
+                    </li>
+                }
+                @if (Model.Cinsler.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Bu türe ait cins yok.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link mt-3 px-0">&larr; Tür listesine dön</a>

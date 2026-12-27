@@ -1,0 +1,79 @@
+@model BarinakApp.ViewModels.KullaniciListeViewModel
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    string RolRenk(string r) => r == Roller.Admin ? "text-bg-dark" : r == Roller.Personel ? "text-bg-primary" : "text-bg-light border";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Kullanıcılar</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Kullanıcı</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label for="ara" class="form-label small mb-1">Ad, soyad veya e-posta</label>
+        <input id="ara" name="ara" value="@Model.Ara" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="rol" class="form-label small mb-1">Rol</label>
+        <select id="rol" name="rol" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var r in new[] { Roller.Admin, Roller.Personel, Roller.Sahiplenici })
+            {
+                <option value="@r" selected="@(r == Model.Rol)">@r</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+        <a asp-action="Index" class="btn btn-link">Temizle</a>
+    </div>
+</form>
+
+<p class="small text-muted">@Model.Kullanicilar.Count kullanıcı listeleniyor.</p>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta / Telefon</th>
+                <th>Rol</th>
+                <th>Barınak / Görev</th>
+                <th class="text-center">Başvuru</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model.Kullanicilar)
+            {
+                var benim = k.KullaniciId == User.KullaniciId();
+                <tr>
+                    <td class="fw-semibold">@k.AdSoyad @if (benim) { <span class="badge text-bg-secondary">siz</span> }</td>
+                    <td>@k.Email<div class="small text-muted">@k.Telefon</div></td>
+                    <td><span class="badge @RolRenk(k.Rol)">@k.Rol</span></td>
+                    <td>
+                        @if (k.BarinakAd != null)
+                        {
+                            @k.BarinakAd<div class="small text-muted">@k.Gorev</div>
+                        }
+                        else { <span class="text-muted">-</span> }
+                    </td>
+                    <td class="text-center">
+                        @if (k.Rol == Roller.Sahiplenici) { @k.BasvuruSayisi }
+                        else if (k.DegerlendirmeSayisi > 0) { <span class="small text-muted" title="Değerlendirdiği başvuru">@k.DegerlendirmeSayisi değ.</span> }
+                        else { <span class="text-muted">-</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@k.KullaniciId" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                        <a asp-action="SifreSifirla" asp-route-id="@k.KullaniciId" class="btn btn-sm btn-outline-secondary">Şifre</a>
+                        @if (!benim)
+                        {
+                            <a asp-action="Delete" asp-route-id="@k.KullaniciId" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

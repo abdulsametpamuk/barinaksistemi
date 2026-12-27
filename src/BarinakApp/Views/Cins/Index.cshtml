@@ -1,0 +1,60 @@
+@model List<BarinakApp.ViewModels.CinsListeSatiri>
+@{
+    ViewData["Title"] = "Cinsler";
+    var turler = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Turler;
+    int? seciliTurId = ViewBag.SeciliTurId;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Cinsler</h1>
+    <div>
+        <a asp-controller="Tur" asp-action="Index" class="btn btn-outline-secondary">Türler</a>
+        <a asp-action="Create" asp-route-turId="@seciliTurId" class="btn btn-primary">+ Yeni Cins</a>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label for="turId" class="form-label small mb-1">Tür</label>
+        <select id="turId" name="turId" class="form-select" asp-items="turler">
+            <option value="">Tümü</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kayıtlı cins yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tür</th>
+                    <th>Cins</th>
+                    <th class="text-center">Hayvan sayısı</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td>@c.TurAd</td>
+                        <td class="fw-semibold">@c.Ad</td>
+                        <td class="text-center">@c.HayvanSayisi</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.CinsId" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@c.CinsId" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

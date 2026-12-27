@@ -1,0 +1,30 @@
+@model BarinakApp.ViewModels.SaglikKaydiSatiri
+@{
+    ViewData["Title"] = "Sağlık Kaydı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Sağlık Kaydı Sil</h1>
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Hayvan</dt>
+                    <dd class="col-sm-8">@Model.HayvanAd <span class="text-muted">(@Model.BarinakAd)</span></dd>
+                    <dt class="col-sm-4">Tarih</dt>
+                    <dd class="col-sm-8">@Model.Tarih.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-sm-4">Tip</dt>
+                    <dd class="col-sm-8">@Model.Tip</dd>
+                    <dt class="col-sm-4">Açıklama</dt>
+                    <dd class="col-sm-8">@(Model.Aciklama ?? "-")</dd>
+                </dl>
+                <hr />
+                <p class="text-danger fw-semibold">Bu sağlık kaydını silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+                <form asp-action="Delete" asp-route-id="@Model.KayitId" method="post">
+                    <button type="submit" class="btn btn-danger">Evet, sil</button>
+                    <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@Model.HayvanId" class="btn btn-link">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

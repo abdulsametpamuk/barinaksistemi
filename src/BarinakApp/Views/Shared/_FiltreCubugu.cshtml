@@ -1,0 +1,58 @@
+@model BarinakApp.ViewModels.VitrinFiltreFormu
+@*
+    Hayvan filtreleme çubuğu (Stitch: filter bar). GET ile Vitrin/Index'e gönderir; JavaScript yok.
+*@
+@{
+    var f = Model.Filtre;
+}
+<form method="get" asp-controller="Vitrin" asp-action="Index" class="filtre-cubugu" aria-label="Hayvan filtreleme">
+    <div class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-2">
+            <label for="TurId" class="form-label">Tür</label>
+            <select id="TurId" name="TurId" class="form-select" asp-items="Model.Turler">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="CinsId" class="form-label">Cins</label>
+            <select id="CinsId" name="CinsId" class="form-select" asp-items="Model.Cinsler">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="Yas" class="form-label">Yaş</label>
+            <select id="Yas" name="Yas" class="form-select">
+                <option value="">Tümü</option>
+                @foreach (var y in BarinakApp.ViewModels.YasGruplari.Hepsi)
+                {
+                    <option value="@y.Deger" selected="@(f.Yas == y.Deger)">@y.Ad</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="Cinsiyet" class="form-label">Cinsiyet</label>
+            <select id="Cinsiyet" name="Cinsiyet" class="form-select">
+                <option value="">Tümü</option>
+                <option value="D" selected="@(f.Cinsiyet == "D")">Dişi</option>
+                <option value="E" selected="@(f.Cinsiyet == "E")">Erkek</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="BarinakId" class="form-label">Barınak</label>
+            <select id="BarinakId" name="BarinakId" class="form-select" asp-items="Model.Barinaklar">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn btn-success flex-fill text-nowrap px-3">
+                <span class="ikon" aria-hidden="true">search</span>Dost bul
+            </button>
+            @if (Model.SifirlaGoster)
+            {
+                <a asp-controller="Vitrin" asp-action="Index" class="btn btn-outline-secondary px-3" title="Filtreleri temizle" aria-label="Filtreleri temizle">
+                    <span class="ikon" aria-hidden="true">filter_alt_off</span>
+                </a>
+            }
+        </div>
+    </div>
+</form>

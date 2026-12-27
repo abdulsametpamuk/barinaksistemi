@@ -1,0 +1,46 @@
+@model BarinakApp.ViewModels.KullaniciSilViewModel
+@{
+    var k = Model.Kullanici;
+    ViewData["Title"] = "Kullanıcı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Kullanıcı Sil</h1>
+        <div class="card shadow-sm @(Model.Engel == null ? "border-danger" : "")">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Ad Soyad</dt>
+                    <dd class="col-sm-8">@k.AdSoyad</dd>
+                    <dt class="col-sm-4">E-posta</dt>
+                    <dd class="col-sm-8">@k.Email</dd>
+                    <dt class="col-sm-4">Rol</dt>
+                    <dd class="col-sm-8">@k.Rol</dd>
+                    @if (k.BarinakAd != null)
+                    {
+                        <dt class="col-sm-4">Barınak / Görev</dt>
+                        <dd class="col-sm-8">@k.BarinakAd — @k.Gorev</dd>
+                    }
+                    <dt class="col-sm-4">Başvuru</dt>
+                    <dd class="col-sm-8">@k.BasvuruSayisi</dd>
+                    <dt class="col-sm-4">Değerlendirme</dt>
+                    <dd class="col-sm-8">@k.DegerlendirmeSayisi</dd>
+                </dl>
+                <hr />
+                @if (Model.Engel == null)
+                {
+                    <p class="text-danger fw-semibold">Bu kullanıcıyı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+                    <form asp-action="Delete" asp-route-id="@k.KullaniciId" method="post">
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-3">@Model.Engel</div>
+                    <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

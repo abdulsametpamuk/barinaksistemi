@@ -1,0 +1,23 @@
+@model BarinakApp.ViewModels.BarinakFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+<input type="hidden" asp-for="BarinakId" />
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" autofocus />
+    <span asp-validation-for="Ad" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Adres" class="form-label"></label>
+    <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Adres" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Kapasite" class="form-label"></label>
+    <input asp-for="Kapasite" class="form-control" type="number" min="1" />
+    <div class="form-text">Barınağın alabileceği en fazla hayvan sayısı.</div>
+    <span asp-validation-for="Kapasite" class="text-danger small"></span>
+</div>

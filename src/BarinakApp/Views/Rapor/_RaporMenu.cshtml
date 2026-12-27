@@ -1,0 +1,24 @@
+@{
+    var aktif = ViewContext.RouteData.Values["action"]?.ToString();
+    var raporlar = new (string Action, string Ad)[]
+    {
+        ("Index", "Özet"),
+        ("BarinakDoluluk", "Barınak Doluluk"),
+        ("TurDagilimi", "Tür / Cins Dağılımı"),
+        ("BasvuruIstatistik", "Başvuru İstatistikleri"),
+        ("AsiTakibi", "Aşı Takibi"),
+        ("DurumGecmisi", "Durum Geçmişi")
+    };
+}
+<ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto">
+    @foreach (var r in raporlar)
+    {
+        <li class="nav-item">
+            <a class="nav-link text-nowrap @(aktif == r.Action ? "active" : "")" asp-controller="Rapor" asp-action="@r.Action">@r.Ad</a>
+        </li>
+    }
+</ul>
+@if (User.KisitliBarinakId() != null)
+{
+    <p class="small text-muted">Raporlar sadece kendi barınağınızın verilerini içerir.</p>
+}

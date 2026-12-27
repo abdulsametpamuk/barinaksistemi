@@ -1,0 +1,67 @@
+@model BarinakApp.ViewModels.RaporOzetViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+    int Sayi(string d) => Model.HayvanDurumSayilari.TryGetValue(d, out var n) ? n : 0;
+}
+
+<h1 class="h3 mb-3">Raporlar</h1>
+<partial name="_RaporMenu" />
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="fs-2 fw-bold">@Model.ToplamHayvan</div>
+            <div class="small text-muted">Kayıtlı hayvan</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="fs-2 fw-bold">@Sayi(HayvanDurumlari.Sahiplendirildi)</div>
+            <div class="small text-muted">Sahiplendirilen</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="fs-2 fw-bold">@Model.BekleyenBasvuru <span class="fs-6 text-muted">/ @Model.ToplamBasvuru</span></div>
+            <div class="small text-muted">Bekleyen başvuru</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100 @(Model.AsiGecikmisHayvan > 0 ? "border-warning" : "")"><div class="card-body">
+            <div class="fs-2 fw-bold">@Model.AsiGecikmisHayvan</div>
+            <div class="small text-muted">Aşısı geciken (1 yıl+)</div>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h5">Hayvanların durumu</h2>
+<table class="table table-sm w-auto mb-4">
+    <tbody>
+        @foreach (var d in HayvanDurumlari.Hepsi)
+        {
+            <tr>
+                <td><span class="badge @HayvanDurumlari.Renk(d)">@d</span></td>
+                <td class="text-end fw-semibold ps-4">@Sayi(d)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5">Rapor listesi</h2>
+<div class="list-group">
+    <a asp-action="BarinakDoluluk" class="list-group-item list-group-item-action">
+        <strong>Barınak Doluluk</strong> <span class="text-muted">— kapasite, barınaktaki / sahiplendirilen hayvan, doluluk oranı</span>
+    </a>
+    <a asp-action="TurDagilimi" class="list-group-item list-group-item-action">
+        <strong>Tür / Cins Dağılımı</strong> <span class="text-muted">— tür ve cinse göre hayvan sayıları</span>
+    </a>
+    <a asp-action="BasvuruIstatistik" class="list-group-item list-group-item-action">
+        <strong>Başvuru İstatistikleri</strong> <span class="text-muted">— durumlara göre, aylık, en çok başvurulan hayvanlar</span>
+    </a>
+    <a asp-action="AsiTakibi" class="list-group-item list-group-item-action">
+        <strong>Aşı Takibi</strong> <span class="text-muted">— son aşısı belirli günden eski veya hiç aşısı olmayan hayvanlar</span>
+    </a>
+    <a asp-action="DurumGecmisi" class="list-group-item list-group-item-action">
+        <strong>Durum Geçmişi</strong> <span class="text-muted">— hayvan durum değişiklikleri (hayvan_durum_log)</span>
+    </a>
+</div>

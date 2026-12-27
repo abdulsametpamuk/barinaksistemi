@@ -1,0 +1,61 @@
+@model List<BarinakApp.ViewModels.BarinakDolulukSatiri>
+@{
+    ViewData["Title"] = "Barınak Doluluk";
+}
+
+<h1 class="h3 mb-3">Raporlar</h1>
+<partial name="_RaporMenu" />
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Barınak</th>
+                <th class="text-end">Kapasite</th>
+                <th class="text-end">Barınakta</th>
+                <th class="text-end">Boş yer</th>
+                <th class="text-end">Tedavide</th>
+                <th class="text-end">Sahiplendirilen</th>
+                <th class="text-end">Personel</th>
+                <th style="min-width: 160px">Doluluk</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                var renk = b.DolulukYuzdesi >= 90 ? "bg-danger" : b.DolulukYuzdesi >= 70 ? "bg-warning" : "bg-success";
+                <tr>
+                    <td class="fw-semibold">@b.BarinakAd</td>
+                    <td class="text-end">@b.Kapasite</td>
+                    <td class="text-end">@b.Barinakta</td>
+                    <td class="text-end">@b.BosYer</td>
+                    <td class="text-end">@b.Tedavide</td>
+                    <td class="text-end">@b.Sahiplendirilen</td>
+                    <td class="text-end">@b.PersonelSayisi</td>
+                    <td>
+                        <div class="small">%@b.DolulukYuzdesi</div>
+                        <div class="progress" style="height: 6px" role="progressbar" aria-label="Doluluk" aria-valuenow="@b.DolulukYuzdesi" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar @renk" style="width: @(Math.Min(b.DolulukYuzdesi, 100))%"></div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        @if (Model.Count > 1)
+        {
+            <tfoot class="table-light fw-semibold">
+                <tr>
+                    <td>Toplam</td>
+                    <td class="text-end">@Model.Sum(b => b.Kapasite)</td>
+                    <td class="text-end">@Model.Sum(b => b.Barinakta)</td>
+                    <td class="text-end">@Model.Sum(b => b.BosYer)</td>
+                    <td class="text-end">@Model.Sum(b => b.Tedavide)</td>
+                    <td class="text-end">@Model.Sum(b => b.Sahiplendirilen)</td>
+                    <td class="text-end">@Model.Sum(b => b.PersonelSayisi)</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>
+<p class="small text-muted">"Barınakta" = sahiplendirilmemiş hayvanlar. Doluluk = barınakta / kapasite.</p>

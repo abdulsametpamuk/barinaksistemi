@@ -1,0 +1,50 @@
+@model List<BarinakApp.ViewModels.TurDagilimiSatiri>
+@{
+    ViewData["Title"] = "Tür / Cins Dağılımı";
+}
+
+<h1 class="h3 mb-3">Raporlar</h1>
+<partial name="_RaporMenu" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Kayıtlı hayvan yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tür</th>
+                    <th>Cins</th>
+                    <th class="text-end">Toplam</th>
+                    <th class="text-end">Sahiplendirilebilir</th>
+                    <th class="text-end">Sahiplendirilen</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var grup in Model.GroupBy(s => s.TurAd))
+                {
+                    foreach (var s in grup)
+                    {
+                        <tr>
+                            <td class="text-muted">@s.TurAd</td>
+                            <td>@s.CinsAd</td>
+                            <td class="text-end">@s.Toplam</td>
+                            <td class="text-end">@s.Sahiplendirilebilir</td>
+                            <td class="text-end">@s.Sahiplendirilen</td>
+                        </tr>
+                    }
+                    <tr class="table-light fw-semibold">
+                        <td>@grup.Key toplam</td>
+                        <td></td>
+                        <td class="text-end">@grup.Sum(s => s.Toplam)</td>
+                        <td class="text-end">@grup.Sum(s => s.Sahiplendirilebilir)</td>
+                        <td class="text-end">@grup.Sum(s => s.Sahiplendirilen)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

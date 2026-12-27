@@ -1,0 +1,19 @@
+@model BarinakApp.ViewModels.BarinakDetayViewModel
+@{
+    var b = Model.Barinak;
+}
+
+<dl class="row mb-0">
+    <dt class="col-sm-4">Ad</dt>
+    <dd class="col-sm-8">@b.Ad</dd>
+    <dt class="col-sm-4">Adres</dt>
+    <dd class="col-sm-8">@b.Adres</dd>
+    <dt class="col-sm-4">Kapasite</dt>
+    <dd class="col-sm-8">@b.Kapasite</dd>
+    <dt class="col-sm-4">Barınaktaki hayvan</dt>
+    <dd class="col-sm-8">@b.BarinaktakiHayvan (%@b.DolulukYuzdesi dolu)</dd>
+    <dt class="col-sm-4">Kayıtlı hayvan (toplam)</dt>
+    <dd class="col-sm-8">@Model.ToplamHayvan <span class="text-muted small">(sahiplendirilenler dahil)</span></dd>
+    <dt class="col-sm-4">Personel</dt>
+    <dd class="col-sm-8">@b.PersonelSayisi</dd>
+</dl>

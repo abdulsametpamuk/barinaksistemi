@@ -1,0 +1,50 @@
+@model BarinakApp.ViewModels.GirisViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="py-md-4">
+    <div class="oturum-kart">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <span class="madalyon madalyon-lg madalyon-terra mb-3"><span class="ikon ikon-dolu" aria-hidden="true">pets</span></span>
+                    <h1 class="h2 mb-1">Tekrar hoş geldin</h1>
+                    <p class="text-muted mb-0">Başvurularını takip etmek için giriş yap.</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <input type="hidden" asp-for="ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <input asp-for="Sifre" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input asp-for="BeniHatirla" class="form-check-input" />
+                        <label asp-for="BeniHatirla" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100"><span class="ikon" aria-hidden="true">login</span>Giriş Yap</button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    Hesabınız yok mu? <a asp-action="Register">Kayıt olun</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,39 @@
+@model BarinakApp.ViewModels.CinsListeSatiri
+@{
+    ViewData["Title"] = "Cins Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <h1 class="h3 mb-3">Cins Sil</h1>
+        <div class="card shadow-sm @(Model.Silinebilir ? "border-danger" : "")">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Tür</dt>
+                    <dd class="col-sm-7">@Model.TurAd</dd>
+                    <dt class="col-sm-5">Cins</dt>
+                    <dd class="col-sm-7">@Model.Ad</dd>
+                    <dt class="col-sm-5">Hayvan sayısı</dt>
+                    <dd class="col-sm-7">@Model.HayvanSayisi</dd>
+                </dl>
+                <hr />
+                @if (Model.Silinebilir)
+                {
+                    <p class="text-danger fw-semibold">Bu cinsi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+                    <form asp-action="Delete" asp-route-id="@Model.CinsId" method="post">
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                        <a asp-action="Index" asp-route-turId="@Model.TurId" class="btn btn-link">Vazgeç</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-3">
+                        Bu cinste kayıtlı <strong>@Model.HayvanSayisi hayvan</strong> var.
+                        Cins silinmeden önce bu hayvanların cinsi değiştirilmeli veya hayvanlar silinmelidir.
+                    </div>
+                    <a asp-action="Index" asp-route-turId="@Model.TurId" class="btn btn-secondary">Listeye dön</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

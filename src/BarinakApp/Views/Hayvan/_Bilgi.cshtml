@@ -1,0 +1,23 @@
+@model BarinakApp.ViewModels.HayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+}
+
+<dl class="row mb-0">
+    <dt class="col-sm-5">Tür / Cins</dt>
+    <dd class="col-sm-7">@h.TurAd / @h.CinsAd</dd>
+    <dt class="col-sm-5">Cinsiyet</dt>
+    <dd class="col-sm-7">@Gosterim.Cinsiyet(h.Cinsiyet)</dd>
+    <dt class="col-sm-5">Doğum tarihi</dt>
+    <dd class="col-sm-7">@(h.DogumTarihi?.ToString("dd.MM.yyyy") ?? "Bilinmiyor") <span class="text-muted">(@Gosterim.Yas(h.DogumTarihi))</span></dd>
+    <dt class="col-sm-5">Barınak</dt>
+    <dd class="col-sm-7">@h.BarinakAd</dd>
+    <dt class="col-sm-5">Durum</dt>
+    <dd class="col-sm-7"><span class="badge @HayvanDurumlari.Renk(h.Durum)">@h.Durum</span></dd>
+    <dt class="col-sm-5">Başvurular</dt>
+    <dd class="col-sm-7">@Model.BasvuruSayisi (@Model.BekleyenBasvuruSayisi beklemede)</dd>
+    <dt class="col-sm-5">Sağlık kaydı</dt>
+    <dd class="col-sm-7">@Model.SaglikKaydiSayisi</dd>
+    <dt class="col-sm-5">Fotoğraf</dt>
+    <dd class="col-sm-7">@Model.Fotolar.Count</dd>
+</dl>

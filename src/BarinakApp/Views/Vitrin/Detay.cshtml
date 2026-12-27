@@ -1,0 +1,139 @@
+@model BarinakApp.ViewModels.VitrinDetayViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+    var girisVar = User.Identity?.IsAuthenticated == true;
+    var sahiplenici = User.IsInRole(Roller.Sahiplenici);
+    var yonetici = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Personel);
+    var fotolar = Model.Fotolar.Count > 0 ? Model.Fotolar : new List<string> { Gosterim.VarsayilanFoto };
+}
+
+<a asp-action="Index" class="btn btn-link px-0 mb-3"><span class="ikon" aria-hidden="true">arrow_back</span>Tüm dostlar</a>
+
+<div class="row g-4 g-lg-5">
+    <div class="col-lg-7">
+        <div id="fotoGaleri" class="carousel slide galeri" data-bs-ride="false">
+            <div class="carousel-inner">
+                @for (var i = 0; i < fotolar.Count; i++)
+                {
+                    <div class="carousel-item @(i == 0 ? "active" : "")">
+                        <img src="@fotolar[i]" alt="@h.Ad — fotoğraf @(i + 1)" class="d-block w-100 hayvan-foto" />
+                    </div>
+                }
+            </div>
+            @if (fotolar.Count > 1)
+            {
+                <button class="carousel-control-prev" type="button" data-bs-target="#fotoGaleri" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Önceki fotoğraf</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#fotoGaleri" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Sonraki fotoğraf</span>
+                </button>
+            }
+        </div>
+        @if (fotolar.Count > 1)
+        {
+            <div class="galeri-kucukler">
+                @for (var i = 0; i < fotolar.Count; i++)
+                {
+                    <button type="button" data-bs-target="#fotoGaleri" data-bs-slide-to="@i" aria-label="Fotoğraf @(i + 1)">
+                        <img src="@fotolar[i]" alt="" loading="lazy" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <h1 class="mb-1">@h.Ad</h1>
+                <p class="text-muted metin-buyuk mb-0">@h.TurAd • @h.CinsAd</p>
+            </div>
+            <span class="badge @HayvanDurumlari.Renk(h.Durum) mt-2">@h.Durum</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 my-3">
+            <span class="rozet rozet-terra">@Gosterim.Yas(h.DogumTarihi)</span>
+            <span class="rozet rozet-notr">@Gosterim.Cinsiyet(h.Cinsiyet)</span>
+            @if (h.Asili)
+            {
+                <span class="rozet rozet-yesil"><span class="ikon" aria-hidden="true">check_circle</span>Aşılı</span>
+            }
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <ul class="bilgi-listesi">
+                    <li>
+                        <span class="madalyon madalyon-yesil"><span class="ikon" aria-hidden="true">location_on</span></span>
+                        <span><span class="baslik">Barınak</span><span class="deger">@h.BarinakAd</span>
+                            <span class="d-block small text-muted">@Model.BarinakAdres</span></span>
+                    </li>
+                    <li>
+                        <span class="madalyon madalyon-yesil"><span class="ikon" aria-hidden="true">vaccines</span></span>
+                        <span><span class="baslik">Son aşı</span><span class="deger">@(Model.SonAsiTarihi?.ToString("dd.MM.yyyy") ?? "Kayıt yok")</span></span>
+                    </li>
+                    <li>
+                        <span class="madalyon madalyon-yesil"><span class="ikon" aria-hidden="true">stethoscope</span></span>
+                        <span><span class="baslik">Son muayene</span><span class="deger">@(Model.SonMuayeneTarihi?.ToString("dd.MM.yyyy") ?? "Kayıt yok")</span></span>
+                    </li>
+                </ul>
+                @if (Model.SaglikOzeti.Count > 0)
+                {
+                    <hr class="my-3" />
+                    <p class="etiket text-muted mb-2">Sağlık kayıtları</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var s in Model.SaglikOzeti)
+                        {
+                            <span class="rozet rozet-notr">@s.Tip: @s.Sayi</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (!Model.Basvurulabilir)
+        {
+            <div class="alert alert-secondary d-flex gap-2 align-items-center">
+                <span class="ikon" aria-hidden="true">info</span>
+                @(h.Durum == HayvanDurumlari.Sahiplendirildi
+                    ? "Bu dostumuz yeni yuvasına kavuştu."
+                    : "Bu dostumuz şu an sahiplenmeye açık değil.")
+            </div>
+        }
+        else if (!girisVar)
+        {
+            <a asp-controller="Basvuru" asp-action="Olustur" asp-route-hayvanId="@h.HayvanId" class="btn btn-primary btn-lg w-100">
+                <span class="ikon" aria-hidden="true">pets</span>Sahiplen
+            </a>
+            <p class="small text-muted text-center mt-2 mb-0">Başvuru için giriş yapmanız gerekir.
+                Hesabınız yoksa <a asp-controller="Account" asp-action="Register">kayıt olun</a>.</p>
+        }
+        else if (sahiplenici)
+        {
+            if (Model.BekleyenBasvurusuVar)
+            {
+                <div class="alert alert-info d-flex gap-2 align-items-center mb-2">
+                    <span class="ikon" aria-hidden="true">hourglass_top</span>Bu dost için başvurunuz değerlendiriliyor.
+                </div>
+                <a asp-controller="Basvuru" asp-action="Basvurularim" class="btn btn-outline-primary w-100">Başvurularım</a>
+            }
+            else
+            {
+                <a asp-controller="Basvuru" asp-action="Olustur" asp-route-hayvanId="@h.HayvanId" class="btn btn-primary btn-lg w-100">
+                    <span class="ikon" aria-hidden="true">pets</span>Sahiplen
+                </a>
+            }
+        }
+        else if (yonetici)
+        {
+            <div class="alert alert-light small mb-2">Personel ve yöneticiler başvuru yapamaz.</div>
+            <a asp-controller="Hayvan" asp-action="Details" asp-route-id="@h.HayvanId" class="btn btn-outline-secondary w-100">
+                <span class="ikon" aria-hidden="true">edit_note</span>Yönetim sayfasında aç
+            </a>
+        }
+    </div>
+</div>

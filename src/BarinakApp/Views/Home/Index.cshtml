@@ -1,0 +1,120 @@
+@model BarinakApp.ViewModels.AnaSayfaViewModel
+@{
+    ViewData["Title"] = "Bir dost sahiplen, bir hayat değiştir";
+    ViewData["TamGenislik"] = true;
+    var yonetici = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Personel);
+}
+
+<section class="hero">
+    <img src="~/img/hero.jpg" alt="Çimenlerde birbirine sokulmuş golden yavrusu ve tekir kedi" class="hero-foto" />
+    <div class="kap hero-ic">
+        <h1 class="display-baslik">Bir dost sahiplen, bir hayat değiştir</h1>
+        <p class="metin-buyuk">Barınaklarımızda sıcak bir yuva bekleyen sevgi dolu kedi ve köpeklerle tanışın.</p>
+        <div class="d-flex flex-wrap gap-3">
+            <a asp-controller="Vitrin" asp-action="Index" class="btn btn-primary">
+                <span class="ikon" aria-hidden="true">pets</span>Hayvanları Keşfet
+            </a>
+            <a href="#barinaklar" class="btn btn-success">
+                <span class="ikon" aria-hidden="true">location_on</span>Barınakları Gör
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="kap filtre-tasan">
+    <partial name="_FiltreCubugu" model="Model.Form" />
+</section>
+
+<section id="hayvanlar" class="kap py-5 my-md-3">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4 pb-2">
+        <div>
+            <span class="bolum-isaret"><span class="ikon ikon-dolu" aria-hidden="true">pets</span>Yuva Bekleyen Dostlarımız</span>
+            <h2 class="h1 mt-2 mb-0">Sıcak bir yuva arayanlar</h2>
+        </div>
+        <p class="text-muted tabular mb-0">@Model.ToplamHayvan dost yuva bekliyor</p>
+    </div>
+
+    @if (Model.Hayvanlar.Count == 0)
+    {
+        <div class="bos-durum">
+            <span class="madalyon madalyon-lg"><span class="ikon" aria-hidden="true">pets</span></span>
+            <h3 class="h5 m-0">Şu an sahiplenmeye açık dost yok</h3>
+            <p>Barınaklarımıza yeni dostlar geldiğinde burada görünecek.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var h in Model.Hayvanlar)
+            {
+                <div class="col"><partial name="_HayvanKart" model="h" /></div>
+            }
+        </div>
+        @if (Model.ToplamHayvan > Model.Hayvanlar.Count)
+        {
+            <div class="text-center mt-5">
+                <a asp-controller="Vitrin" asp-action="Index" class="btn btn-outline-primary btn-lg">
+                    Tüm dostları gör (@Model.ToplamHayvan)
+                </a>
+            </div>
+        }
+    }
+</section>
+
+<section id="nasil-sahiplenirim" class="adimlar">
+    <div class="kap">
+        <div class="text-center mx-auto mb-5" style="max-width: 36rem">
+            <span class="bolum-isaret"><span class="ikon ikon-dolu" aria-hidden="true">pets</span>Sahiplenme Süreci</span>
+            <h2 class="h1 mt-2 mb-3">Nasıl sahiplenirim?</h2>
+            <p class="text-muted mb-0">Yeni yol arkadaşınıza kavuşmak üç adımdan oluşur.</p>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            <div class="col">
+                <article class="adim-kart">
+                    <header class="d-flex align-items-center gap-3 mb-3">
+                        <span class="madalyon"><span class="ikon" aria-hidden="true">search</span></span>
+                        <div><span class="adim-no">1. adım</span><h3>Dostunu seç</h3></div>
+                    </header>
+                    <p class="text-muted mb-0">Tür, yaş ve barınak filtreleriyle yaşam düzenine ve evine en uygun dostu bul.</p>
+                </article>
+            </div>
+            <div class="col">
+                <article class="adim-kart">
+                    <header class="d-flex align-items-center gap-3 mb-3">
+                        <span class="madalyon madalyon-yesil"><span class="ikon" aria-hidden="true">assignment</span></span>
+                        <div><span class="adim-no">2. adım</span><h3>Başvuru yap</h3></div>
+                    </header>
+                    <p class="text-muted mb-0">Ücretsiz hesap aç, dostunun kartındaki "Sahiplen" butonuyla başvurunu barınağa gönder.</p>
+                </article>
+            </div>
+            <div class="col">
+                <article class="adim-kart">
+                    <header class="d-flex align-items-center gap-3 mb-3">
+                        <span class="madalyon"><span class="ikon ikon-dolu" aria-hidden="true">pets</span></span>
+                        <div><span class="adim-no">3. adım</span><h3>Tanış ve evine götür</h3></div>
+                    </header>
+                    <p class="text-muted mb-0">Barınak personeli başvurunu değerlendirir; onaylanınca dostunla tanışıp onu evine götürürsün.</p>
+                </article>
+            </div>
+        </div>
+
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <div class="text-center mt-5">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">
+                    <span class="ikon" aria-hidden="true">person_add</span>Hesap oluştur
+                </a>
+                <p class="small text-muted mt-2 mb-0">Zaten hesabın var mı? <a asp-controller="Account" asp-action="Login">Giriş yap</a></p>
+            </div>
+        }
+        else if (yonetici)
+        {
+            <div class="text-center mt-5">
+                <a asp-controller="Basvuru" asp-action="Index" class="btn btn-success btn-lg">
+                    <span class="ikon" aria-hidden="true">fact_check</span>Bekleyen başvurulara git
+                </a>
+            </div>
+        }
+    </div>
+</section>

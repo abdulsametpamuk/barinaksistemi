@@ -1,0 +1,41 @@
+@model BarinakApp.ViewModels.VitrinListeViewModel
+@{
+    ViewData["Title"] = "Yuva bekleyen dostlar";
+    var filtreVar = Model.Filtre.TurId != null || Model.Filtre.CinsId != null || Model.Filtre.BarinakId != null
+                    || !string.IsNullOrEmpty(Model.Filtre.Cinsiyet) || !string.IsNullOrEmpty(Model.Filtre.Yas);
+}
+
+<div class="sayfa-baslik d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3">
+    <div>
+        <span class="bolum-isaret"><span class="ikon ikon-dolu" aria-hidden="true">pets</span>Yuva Bekleyen Dostlarımız</span>
+        <h1>Sıcak bir yuva arayanlar</h1>
+        <p>Barınaklarımızda sahiplenilmeyi bekleyen kedi ve köpekler. Detaylar için karta tıklayın.</p>
+    </div>
+    <p class="text-muted tabular fw-bold mb-0">@Model.Hayvanlar.Count dost listeleniyor</p>
+</div>
+
+<div class="mb-5">
+    <partial name="_FiltreCubugu" model="Model.Form" />
+</div>
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="bos-durum">
+        <span class="madalyon madalyon-lg"><span class="ikon" aria-hidden="true">pets</span></span>
+        <h2>Seçtiğiniz kriterlere uygun dost bulunamadı</h2>
+        <p>@(filtreVar ? "Filtreleri sıfırlayarak tüm barınaklardaki dostlarımızı yeniden görebilirsiniz." : "Şu an sahiplenmeye açık dost yok.")</p>
+        @if (filtreVar)
+        {
+            <a asp-action="Index" class="btn btn-primary">Tüm dostları göster</a>
+        }
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var h in Model.Hayvanlar)
+        {
+            <div class="col"><partial name="_HayvanKart" model="h" /></div>
+        }
+    </div>
+}

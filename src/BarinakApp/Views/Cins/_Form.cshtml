@@ -1,0 +1,21 @@
+@model BarinakApp.ViewModels.CinsFormViewModel
+@{
+    var turler = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Turler;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+<input type="hidden" asp-for="CinsId" />
+
+<div class="mb-3">
+    <label asp-for="TurId" class="form-label"></label>
+    <select asp-for="TurId" asp-items="turler" class="form-select">
+        <option value="">-- Tür seçin --</option>
+    </select>
+    <span asp-validation-for="TurId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" placeholder="örn. Tekir" />
+    <span asp-validation-for="Ad" class="text-danger small"></span>
+</div>

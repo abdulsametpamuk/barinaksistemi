@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+@{
+    var girisVar = User.Identity?.IsAuthenticated == true;
+    var admin = User.IsInRole(Roller.Admin);
+    var personel = User.IsInRole(Roller.Personel);
+    var sahiplenici = User.IsInRole(Roller.Sahiplenici);
+    var yonetici = admin || personel;
+
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString();
+    var act = ViewContext.RouteData.Values["action"]?.ToString();
+    string Aktif(string c, string? a = null) => ctrl == c && (a == null || act == a) ? "active" : "";
+    var yonetimAktif = ctrl is "Hayvan" or "SaglikKaydi" or "Barinak" or "Tur" or "Cins" or "Kullanici" ? "active" : "";
+
+    // Ana sayfa gibi tam genişlik (hero'lu) sayfalar: ViewData["TamGenislik"] = true
+    var tamGenislik = ViewData["TamGenislik"] as bool? == true;
+
+    var adSoyad = User.Identity?.Name ?? "";
+    var basHarfler = string.Concat(adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0], new System.Globalization.CultureInfo("tr-TR"))));
+    var rolAdi = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value switch
+    {
+        Roller.Admin => "Yönetici",
+        Roller.Personel => "Barınak personeli",
+        Roller.Sahiplenici => "Sahiplenici",
+        var r => r ?? ""
+    };
+}
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFF8F0" />
+    <title>@ViewData["Title"] — Pati Yuva</title>
+    <link rel="preload" href="~/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a href="#icerik" class="visually-hidden-focusable btn btn-primary position-absolute m-2" style="z-index:1050">İçeriğe geç</a>
+
+    <header class="site-ust">
+        <nav class="navbar navbar-expand-lg p-0" aria-label="Ana menü">
+            <div class="kap d-flex flex-wrap align-items-center justify-content-between gap-3 py-3">
+                <a class="marka" asp-controller="Home" asp-action="Index">
+                    <span class="madalyon madalyon-sm madalyon-terra"><span class="ikon ikon-dolu" aria-hidden="true">pets</span></span>
+                    Pati Yuva
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
+                    <span class="ikon" aria-hidden="true">menu</span>
+                </button>
+
+                <div class="collapse navbar-collapse flex-grow-1" id="anaMenu">
+                    <ul class="navbar-nav mx-lg-auto gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link @Aktif("Vitrin")" asp-controller="Vitrin" asp-action="Index">@(yonetici ? "Vitrin" : "Hayvanlar")</a>
+                        </li>
+                        @if (!yonetici)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" href="@Url.Action("Index", "Home")#nasil-sahiplenirim">Nasıl Sahiplenirim?</a>
+                            </li>
+                        }
+                        @if (sahiplenici)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Aktif("Basvuru", "Basvurularim")" asp-controller="Basvuru" asp-action="Basvurularim">Başvurularım</a>
+                            </li>
+                        }
+                        @if (yonetici)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(ctrl == "Basvuru" && act != "Basvurularim" ? "active" : "")" asp-controller="Basvuru" asp-action="Index">Başvuru Değerlendirme</a>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @yonetimAktif" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Hayvan" asp-action="Index"><span class="ikon" aria-hidden="true">pets</span>Hayvanlar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="SaglikKaydi" asp-action="Index"><span class="ikon" aria-hidden="true">vaccines</span>Sağlık Kayıtları</a></li>
+                                    @if (admin)
+                                    {
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li><a class="dropdown-item" asp-controller="Barinak" asp-action="Index"><span class="ikon" aria-hidden="true">home_work</span>Barınaklar</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Tur" asp-action="Index"><span class="ikon" aria-hidden="true">category</span>Türler</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Cins" asp-action="Index"><span class="ikon" aria-hidden="true">sell</span>Cinsler</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Kullanici" asp-action="Index"><span class="ikon" aria-hidden="true">group</span>Kullanıcılar</a></li>
+                                    }
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle @Aktif("Rapor")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Raporlar</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Rapor" asp-action="Index"><span class="ikon" aria-hidden="true">dashboard</span>Özet</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Rapor" asp-action="BarinakDoluluk"><span class="ikon" aria-hidden="true">home_work</span>Barınak Doluluk</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Rapor" asp-action="TurDagilimi"><span class="ikon" aria-hidden="true">pie_chart</span>Tür / Cins Dağılımı</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Rapor" asp-action="BasvuruIstatistik"><span class="ikon" aria-hidden="true">bar_chart</span>Başvuru İstatistikleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Rapor" asp-action="AsiTakibi"><span class="ikon" aria-hidden="true">vaccines</span>Aşı Takibi</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Rapor" asp-action="DurumGecmisi"><span class="ikon" aria-hidden="true">history</span>Durum Geçmişi</a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mt-lg-0">
+                        @if (girisVar)
+                        {
+                            <div class="dropdown">
+                                <a href="#" class="kullanici-cip" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="bas-harf" aria-hidden="true">@basHarfler</span>
+                                    <span class="d-flex flex-column lh-sm">
+                                        <span>@adSoyad</span>
+                                        <span class="rol-etiket">@rolAdi</span>
+                                    </span>
+                                    <span class="ikon" aria-hidden="true">expand_more</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @if (sahiplenici)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Basvuru" asp-action="Basvurularim"><span class="ikon" aria-hidden="true">assignment</span>Başvurularım</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                    }
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item"><span class="ikon" aria-hidden="true">logout</span>Çıkış yap</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a class="btn btn-link" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">
+                                <span class="ikon" aria-hidden="true">pets</span>Kayıt Ol
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="icerik" class="sayfa-govde" role="main">
+        @if (tamGenislik)
+        {
+            @if (TempData.Peek("Basari") != null || TempData.Peek("Hata") != null)
+            {
+                <div class="kap pt-4"><partial name="_Mesajlar" /></div>
+            }
+            @RenderBody()
+        }
+        else
+        {
+            <div class="kap sayfa-ic">
+                <partial name="_Mesajlar" />
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    <footer id="barinaklar" class="site-alt">
+        <div class="kap">
+            <div class="row g-5">
+                <div class="col-md-4">
+                    <a class="marka mb-3" asp-controller="Home" asp-action="Index">
+                        <span class="madalyon madalyon-sm madalyon-terra"><span class="ikon ikon-dolu" aria-hidden="true">pets</span></span>
+                        Pati Yuva
+                    </a>
+                    <p class="mb-0" style="max-width: 24rem">Barınaklardaki sahipsiz dostları sevgi dolu ailelerle buluşturan sahiplendirme platformu.</p>
+                </div>
+                <div class="col-md-5">
+                    <h2>Barınaklarımız</h2>
+                    @await Component.InvokeAsync("AltBilgiBarinaklar")
+                </div>
+                <div class="col-md-3">
+                    <h2>Kısayollar</h2>
+                    <ul>
+                        <li><span class="ikon" aria-hidden="true">pets</span><a asp-controller="Vitrin" asp-action="Index">Yuva bekleyen dostlar</a></li>
+                        <li><span class="ikon" aria-hidden="true">help</span><a href="@Url.Action("Index", "Home")#nasil-sahiplenirim">Nasıl sahiplenirim?</a></li>
+                        @if (!girisVar)
+                        {
+                            <li><span class="ikon" aria-hidden="true">login</span><a asp-controller="Account" asp-action="Login">Giriş yap</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+            <div class="alt-cizgi d-flex flex-column flex-sm-row justify-content-between gap-2 small fw-bold">
+                <p class="mb-0">&copy; @DateTime.Now.Year Pati Yuva — Hayvan Sahiplendirme ve Barınak Yönetim Sistemi</p>
+                <p class="mb-0"><span class="ikon" aria-hidden="true">pets</span> Satın alma, sahiplen.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

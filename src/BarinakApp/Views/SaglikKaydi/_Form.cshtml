@@ -1,0 +1,31 @@
+@model BarinakApp.ViewModels.SaglikKaydiFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+<input type="hidden" asp-for="KayitId" />
+<input type="hidden" asp-for="HayvanId" />
+
+<div class="mb-3">
+    <label class="form-label">Hayvan</label>
+    <input class="form-control" value="@Model.HayvanAd" disabled />
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Tarih" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Tip" class="form-label"></label>
+        <select asp-for="Tip" asp-items="(List<SelectListItem>)ViewBag.Tipler" class="form-select">
+            <option value="">-- Tip seçin --</option>
+        </select>
+        <span asp-validation-for="Tip" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="örn. Kuduz aşısı yapıldı"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger small"></span>
+</div>

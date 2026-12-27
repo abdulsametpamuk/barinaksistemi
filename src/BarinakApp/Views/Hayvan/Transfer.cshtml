@@ -1,0 +1,43 @@
+@model BarinakApp.ViewModels.HayvanTransferViewModel
+@{
+    var d = Model.Detay!;
+    ViewData["Title"] = "Hayvan Transferi";
+    var engel = d.Hayvan.Durum == HayvanDurumlari.Sahiplendirildi
+        ? "Sahiplendirilmiş hayvan transfer edilemez."
+        : d.BekleyenBasvuruSayisi > 0
+            ? $"Bu hayvan için {d.BekleyenBasvuruSayisi} bekleyen başvuru var; önce başvurular sonuçlandırılmalı."
+            : null;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3"><span class="ikon" aria-hidden="true">local_shipping</span> Transfer: @d.Hayvan.Ad</h1>
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <partial name="_Bilgi" model="d" />
+                <hr />
+                @if (engel != null && ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-warning">@engel</div>
+                }
+                <form asp-action="Transfer" asp-route-id="@d.Hayvan.HayvanId" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="YeniBarinakId" class="form-label"></label>
+                        <select asp-for="YeniBarinakId" asp-items="ViewBag.Barinaklar" class="form-select">
+                            <option value="">— Seçin —</option>
+                        </select>
+                        <span asp-validation-for="YeniBarinakId" class="text-danger small"></span>
+                        <div class="form-text">Mevcut barınak: @d.Hayvan.BarinakAd. Kurallar (kapasite, bekleyen başvuru) veritabanındaki <code>sp_hayvan_transfer</code> prosedürüyle kontrol edilir.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Transfer et</button>
+                    <a asp-action="Details" asp-route-id="@d.Hayvan.HayvanId" class="btn btn-link">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

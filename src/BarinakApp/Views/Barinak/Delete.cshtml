@@ -1,0 +1,33 @@
+@model BarinakApp.ViewModels.BarinakDetayViewModel
+@{
+    ViewData["Title"] = "Barınak Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Barınak Sil</h1>
+        <div class="card shadow-sm @(Model.Silinebilir ? "border-danger" : "")">
+            <div class="card-body">
+                <partial name="_Bilgi" model="Model" />
+                <hr />
+                @if (Model.Silinebilir)
+                {
+                    <p class="text-danger fw-semibold">Bu barınağı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+                    <form asp-action="Delete" asp-route-id="@Model.Barinak.BarinakId" method="post">
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                        <a asp-action="Index" class="btn btn-link">Vazgeç</a>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-3">
+                        Bu barınağa bağlı <strong>@Model.ToplamHayvan hayvan</strong> ve
+                        <strong>@Model.Barinak.PersonelSayisi personel</strong> kaydı var.
+                        Barınak silinmeden önce bu kayıtlar başka barınağa taşınmalı veya silinmelidir.
+                    </div>
+                    <a asp-action="Index" class="btn btn-secondary">Listeye dön</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

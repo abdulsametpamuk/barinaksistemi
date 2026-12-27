@@ -1,0 +1,55 @@
+@model BarinakApp.ViewModels.DurumGecmisiViewModel
+@{
+    ViewData["Title"] = "Durum Geçmişi";
+}
+
+<h1 class="h3 mb-3">Raporlar</h1>
+<partial name="_RaporMenu" />
+
+<form method="get" asp-action="DurumGecmisi" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label for="hayvanId" class="form-label small mb-1">Hayvan</label>
+        <select id="hayvanId" name="hayvanId" class="form-select" asp-items="Model.Hayvanlar">
+            <option value="">Tümü</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+    </div>
+</form>
+
+@if (Model.Kayitlar.Count == 0)
+{
+    <div class="alert alert-info">
+        Durum geçmişi kaydı yok. Bu tablo (<code>hayvan_durum_log</code>) hayvanın durumu değiştiğinde veritabanı trigger'ı tarafından doldurulacak.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Zaman</th>
+                    <th>Hayvan</th>
+                    <th>Barınak</th>
+                    <th>Eski durum</th>
+                    <th>Yeni durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model.Kayitlar)
+                {
+                    <tr>
+                        <td class="text-nowrap">@k.Zaman.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><a asp-controller="Hayvan" asp-action="Details" asp-route-id="@k.HayvanId">@k.HayvanAd</a></td>
+                        <td>@k.BarinakAd</td>
+                        <td>@if (k.EskiDurum != null) { <span class="badge @HayvanDurumlari.Renk(k.EskiDurum)">@k.EskiDurum</span> } else { <span class="text-muted">(yeni kayıt)</span> }</td>
+                        <td><span class="badge @HayvanDurumlari.Renk(k.YeniDurum)">@k.YeniDurum</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">En son 200 kayıt gösterilir.</p>
+}

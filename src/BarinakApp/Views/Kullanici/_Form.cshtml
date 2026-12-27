@@ -1,0 +1,73 @@
+@model BarinakApp.ViewModels.KullaniciFormViewModel
+@{
+    var yeni = Model.KullaniciId == 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+<input type="hidden" asp-for="KullaniciId" />
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" autofocus />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" autocomplete="off" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="RolId" class="form-label"></label>
+        <select asp-for="RolId" asp-items="(List<SelectListItem>)ViewBag.Roller" class="form-select">
+            <option value="">-- Rol seçin --</option>
+        </select>
+        <span asp-validation-for="RolId" class="text-danger small"></span>
+    </div>
+    @if (yeni)
+    {
+        <div class="col-sm-6 mb-3">
+            <label asp-for="Sifre" class="form-label"></label>
+            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+            <span asp-validation-for="Sifre" class="text-danger small"></span>
+        </div>
+    }
+</div>
+
+<fieldset class="border rounded p-3 mb-3">
+    <legend class="float-none w-auto px-2 fs-6 mb-0">Personel bilgisi</legend>
+    <p class="small text-muted">
+        Rol <strong>personel</strong> ise zorunludur. <strong>Admin</strong> için isteğe bağlıdır: doldurulursa admin de başvuru değerlendirebilir.
+        Diğer rollerde boş bırakın.
+    </p>
+    <div class="row">
+        <div class="col-sm-6 mb-2">
+            <label asp-for="BarinakId" class="form-label"></label>
+            <select asp-for="BarinakId" asp-items="(List<SelectListItem>)ViewBag.Barinaklar" class="form-select">
+                <option value="">-- Barınak seçin --</option>
+            </select>
+            <span asp-validation-for="BarinakId" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6 mb-2">
+            <label asp-for="Gorev" class="form-label"></label>
+            <input asp-for="Gorev" class="form-control" placeholder="örn. Veteriner" />
+            <span asp-validation-for="Gorev" class="text-danger small"></span>
+        </div>
+    </div>
+</fieldset>

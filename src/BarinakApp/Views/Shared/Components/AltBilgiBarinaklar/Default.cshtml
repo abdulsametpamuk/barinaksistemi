@@ -1,0 +1,10 @@
+@model List<KeyValuePair<string, string>>
+<ul>
+    @foreach (var b in Model)
+    {
+        <li>
+            <span class="ikon" aria-hidden="true">location_on</span>
+            <span><strong class="text-white fw-bold">@b.Key</strong><br />@b.Value</span>
+        </li>
+    }
+</ul>

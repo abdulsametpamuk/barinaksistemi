@@ -1,0 +1,58 @@
+@model BarinakApp.ViewModels.BarinakDetayViewModel
+@{
+    ViewData["Title"] = Model.Barinak.Ad;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.Barinak.Ad</h1>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Barinak.BarinakId" class="btn btn-outline-primary">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Barinak.BarinakId" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Barınak Bilgileri</div>
+            <div class="card-body"><partial name="_Bilgi" model="Model" /></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Hayvanlar (@Model.ToplamHayvan)</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var h in Model.Hayvanlar)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@h.Ad</span>
+                        <span class="badge text-bg-light">@h.Durum</span>
+                    </li>
+                }
+                @if (Model.Hayvanlar.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Hayvan yok.</li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Personel (@Model.Personeller.Count)</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var p in Model.Personeller)
+                {
+                    <li class="list-group-item">
+                        @p.AdSoyad <div class="small text-muted">@p.Gorev</div>
+                    </li>
+                }
+                @if (Model.Personeller.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Personel yok.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-link mt-3 px-0">&larr; Barınak listesine dön</a>

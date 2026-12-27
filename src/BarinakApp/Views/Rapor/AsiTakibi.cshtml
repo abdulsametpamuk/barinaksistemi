@@ -1,0 +1,58 @@
+@model BarinakApp.ViewModels.AsiTakibiViewModel
+@{
+    ViewData["Title"] = "Aşı Takibi";
+}
+
+<h1 class="h3 mb-3">Raporlar</h1>
+<partial name="_RaporMenu" />
+
+<form method="get" asp-action="AsiTakibi" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label for="gun" class="form-label small mb-1">Son aşısı kaç günden eski olanlar?</label>
+        <input id="gun" name="gun" type="number" min="1" max="3650" value="@Model.GunSiniri" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Listele</button>
+    </div>
+</form>
+
+<p class="small text-muted">Sahiplendirilmemiş hayvanlar içinde, hiç aşı kaydı olmayan veya son aşısı @Model.GunSiniri günden eski olanlar: <strong>@Model.Hayvanlar.Count</strong></p>
+
+@if (Model.Hayvanlar.Count == 0)
+{
+    <div class="alert alert-success">Aşısı geciken hayvan yok.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Hayvan</th>
+                    <th>Tür</th>
+                    <th>Barınak</th>
+                    <th>Durum</th>
+                    <th>Son aşı</th>
+                    <th class="text-end">Geçen gün</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model.Hayvanlar)
+                {
+                    <tr>
+                        <td class="fw-semibold">@h.HayvanAd</td>
+                        <td>@h.TurAd</td>
+                        <td>@h.BarinakAd</td>
+                        <td><span class="badge @HayvanDurumlari.Renk(h.Durum)">@h.Durum</span></td>
+                        <td>@(h.SonAsi?.ToString("dd.MM.yyyy") ?? "Hiç aşı yok")</td>
+                        <td class="text-end">@(h.GecenGun?.ToString() ?? "-")</td>
+                        <td class="text-end">
+                            <a asp-controller="SaglikKaydi" asp-action="Create" asp-route-hayvanId="@h.HayvanId" class="btn btn-sm btn-outline-primary">Aşı kaydı ekle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

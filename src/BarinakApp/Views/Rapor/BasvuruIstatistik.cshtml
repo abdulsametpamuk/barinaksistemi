@@ -1,0 +1,94 @@
+@model BarinakApp.ViewModels.BasvuruIstatistikViewModel
+@{
+    ViewData["Title"] = "Başvuru İstatistikleri";
+    int Sayi(string d) => Model.DurumSayilari.TryGetValue(d, out var n) ? n : 0;
+}
+
+<h1 class="h3 mb-3">Raporlar</h1>
+<partial name="_RaporMenu" />
+
+<div class="row g-3 mb-4">
+    @foreach (var d in BasvuruDurumlari.Hepsi)
+    {
+        <div class="col-6 col-lg-3">
+            <div class="card text-center h-100"><div class="card-body">
+                <div class="fs-2 fw-bold">@Sayi(d)</div>
+                <span class="badge @BasvuruDurumlari.Renk(d)">@d</span>
+            </div></div>
+        </div>
+    }
+    <div class="col-6 col-lg-3">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="fs-2 fw-bold">%@Model.OnayOrani</div>
+            <div class="small text-muted">Onay oranı (değerlendirilenler içinde)</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Aylık başvurular (son 12 ay)</h2>
+        @if (Model.Aylik.Count == 0)
+        {
+            <p class="text-muted">Son 12 ayda başvuru yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ay</th>
+                        <th class="text-end">Toplam</th>
+                        <th class="text-end">Onaylanan</th>
+                        <th class="text-end">Reddedilen</th>
+                        <th class="text-end">Bekleyen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Aylik)
+                    {
+                        <tr>
+                            <td>@a.AyAdi</td>
+                            <td class="text-end fw-semibold">@a.Toplam</td>
+                            <td class="text-end">@a.Onaylanan</td>
+                            <td class="text-end">@a.Reddedilen</td>
+                            <td class="text-end">@a.Bekleyen</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+    <div class="col-lg-6">
+        <h2 class="h5">En çok başvuru alan hayvanlar</h2>
+        @if (Model.EnCokBasvurulan.Count == 0)
+        {
+            <p class="text-muted">Başvuru yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hayvan</th>
+                        <th>Durum</th>
+                        <th class="text-end">Başvuru</th>
+                        <th class="text-end">Bekleyen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.EnCokBasvurulan)
+                    {
+                        <tr>
+                            <td><a asp-controller="Hayvan" asp-action="Details" asp-route-id="@h.HayvanId">@h.HayvanAd</a>
+                                <div class="small text-muted">@h.BarinakAd</div></td>
+                            <td><span class="badge @HayvanDurumlari.Renk(h.Durum)">@h.Durum</span></td>
+                            <td class="text-end fw-semibold">@h.BasvuruSayisi</td>
+                            <td class="text-end">@h.BekleyenSayisi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

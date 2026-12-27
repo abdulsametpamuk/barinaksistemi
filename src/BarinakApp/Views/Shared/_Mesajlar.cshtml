@@ -1,0 +1,21 @@
+@*
+    Ortak bildirim alanı. Controller'da kullanım:
+        TempData["Basari"] = "Kayıt eklendi.";
+        TempData["Hata"]   = "Bu barınakta hayvan olduğu için silinemez.";
+*@
+@if (TempData["Basari"] is string basari)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <span class="ikon" aria-hidden="true">check_circle</span>
+        <span>@basari</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+        <span class="ikon" aria-hidden="true">error</span>
+        <span>@hata</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
