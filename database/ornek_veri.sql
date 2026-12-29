@@ -1,33 +1,3 @@
--- =====================================================================
---  Hayvan Barınak Sistemi — Örnek veri
---
---  3 rol, 15 kullanıcı (1 admin, 4 personel, 10 sahiplenici), 3 barınak,
---  3 tür, 9 cins, 15 hayvan, 45 fotoğraf, 24 sağlık kaydı,
---  22 başvuru ve 16 hayvan durum geçmişi kaydı.
---
---  Tüm kullanıcıların şifresi: Test123!   (BCrypt hash olarak saklanır)
---    admin       : admin@barinak.com
---    personel    : elif.demir@barinak.com (Kadıköy), zeynep.arslan@barinak.com (Beşiktaş),
---                  can.ozturk@barinak.com (Üsküdar), kerem.aksoy@barinak.com (Beşiktaş)
---    sahiplenici : ayse.yilmaz@mail.com, mehmet.kaya@mail.com, ...
---
---  schema.sql, triggers.sql ve prosedur.sql'den SONRA çalıştırılır:
---    psql -U postgres -d BarinakDB -f database/ornek_veri.sql
---
---  Veri, durumları birbiriyle tutarlı bir anlık görüntüdür (başvuru onaylı
---  hayvan "Sahiplendirildi" vb.). Trigger'lar yükleme sırasında tekrar
---  çalışıp bu durumları değiştirmesin diye her tablo için
---  "DISABLE TRIGGER ALL" kullanılır; bu yüzden postgres (superuser)
---  kullanıcısıyla çalıştırılmalıdır. Yükleme bitince trigger'lar
---  yeniden açılır.
--- =====================================================================
-
---
---
-
--- Dumped from database version 18.7
--- Dumped by pg_dump version 18.7
-
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
@@ -37,10 +7,6 @@ SET check_function_bodies = false;
 SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
-
---
--- Data for Name: barinak; Type: TABLE DATA; Schema: public; Owner: -
---
 
 SET SESSION AUTHORIZATION DEFAULT;
 
@@ -52,10 +18,6 @@ INSERT INTO public.barinak (barinak_id, ad, adres, kapasite) OVERRIDING SYSTEM V
 
 ALTER TABLE public.barinak ENABLE TRIGGER ALL;
 
---
--- Data for Name: tur; Type: TABLE DATA; Schema: public; Owner: -
---
-
 ALTER TABLE public.tur DISABLE TRIGGER ALL;
 
 INSERT INTO public.tur (tur_id, ad) OVERRIDING SYSTEM VALUE VALUES (1, 'Kedi');
@@ -63,10 +25,6 @@ INSERT INTO public.tur (tur_id, ad) OVERRIDING SYSTEM VALUE VALUES (2, 'Köpek')
 INSERT INTO public.tur (tur_id, ad) OVERRIDING SYSTEM VALUE VALUES (7, 'Kuş');
 
 ALTER TABLE public.tur ENABLE TRIGGER ALL;
-
---
--- Data for Name: cins; Type: TABLE DATA; Schema: public; Owner: -
---
 
 ALTER TABLE public.cins DISABLE TRIGGER ALL;
 
@@ -81,10 +39,6 @@ INSERT INTO public.cins (cins_id, tur_id, ad) OVERRIDING SYSTEM VALUE VALUES (8,
 INSERT INTO public.cins (cins_id, tur_id, ad) OVERRIDING SYSTEM VALUE VALUES (13, 7, 'Güvercin');
 
 ALTER TABLE public.cins ENABLE TRIGGER ALL;
-
---
--- Data for Name: hayvan; Type: TABLE DATA; Schema: public; Owner: -
---
 
 ALTER TABLE public.hayvan DISABLE TRIGGER ALL;
 
@@ -106,10 +60,6 @@ INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_t
 
 ALTER TABLE public.hayvan ENABLE TRIGGER ALL;
 
---
--- Data for Name: rol; Type: TABLE DATA; Schema: public; Owner: -
---
-
 ALTER TABLE public.rol DISABLE TRIGGER ALL;
 
 INSERT INTO public.rol (rol_id, ad) OVERRIDING SYSTEM VALUE VALUES (1, 'admin');
@@ -117,10 +67,6 @@ INSERT INTO public.rol (rol_id, ad) OVERRIDING SYSTEM VALUE VALUES (2, 'personel
 INSERT INTO public.rol (rol_id, ad) OVERRIDING SYSTEM VALUE VALUES (3, 'sahiplenici');
 
 ALTER TABLE public.rol ENABLE TRIGGER ALL;
-
---
--- Data for Name: kullanici; Type: TABLE DATA; Schema: public; Owner: -
---
 
 ALTER TABLE public.kullanici DISABLE TRIGGER ALL;
 
@@ -142,10 +88,6 @@ INSERT INTO public.kullanici (kullanici_id, rol_id, email, sifre_hash, ad, soyad
 
 ALTER TABLE public.kullanici ENABLE TRIGGER ALL;
 
---
--- Data for Name: personel; Type: TABLE DATA; Schema: public; Owner: -
---
-
 ALTER TABLE public.personel DISABLE TRIGGER ALL;
 
 INSERT INTO public.personel (kullanici_id, barinak_id, gorev) VALUES (2, 1, 'Sahiplendirme Sorumlusu');
@@ -154,10 +96,6 @@ INSERT INTO public.personel (kullanici_id, barinak_id, gorev) VALUES (5, 3, 'Sah
 INSERT INTO public.personel (kullanici_id, barinak_id, gorev) VALUES (13, 2, 'Veteriner');
 
 ALTER TABLE public.personel ENABLE TRIGGER ALL;
-
---
--- Data for Name: basvuru; Type: TABLE DATA; Schema: public; Owner: -
---
 
 ALTER TABLE public.basvuru DISABLE TRIGGER ALL;
 
@@ -186,10 +124,6 @@ INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_i
 
 ALTER TABLE public.basvuru ENABLE TRIGGER ALL;
 
---
--- Data for Name: hayvan_durum_log; Type: TABLE DATA; Schema: public; Owner: -
---
-
 ALTER TABLE public.hayvan_durum_log DISABLE TRIGGER ALL;
 
 INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (1, 1, NULL, 'Sahiplendirilebilir', '2026-08-01 09:00:00');
@@ -210,10 +144,6 @@ INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, 
 INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (31, 3, 'Sahiplendirilebilir', 'Başvuruda', '2026-12-28 15:41:57.234898');
 
 ALTER TABLE public.hayvan_durum_log ENABLE TRIGGER ALL;
-
---
--- Data for Name: hayvan_foto; Type: TABLE DATA; Schema: public; Owner: -
---
 
 ALTER TABLE public.hayvan_foto DISABLE TRIGGER ALL;
 
@@ -265,10 +195,6 @@ INSERT INTO public.hayvan_foto (foto_id, hayvan_id, url) OVERRIDING SYSTEM VALUE
 
 ALTER TABLE public.hayvan_foto ENABLE TRIGGER ALL;
 
---
--- Data for Name: saglik_kaydi; Type: TABLE DATA; Schema: public; Owner: -
---
-
 ALTER TABLE public.saglik_kaydi DISABLE TRIGGER ALL;
 
 INSERT INTO public.saglik_kaydi (kayit_id, hayvan_id, tarih, tip, aciklama) OVERRIDING SYSTEM VALUE VALUES (1, 1, '2026-08-02', 'Muayene', 'Barınağa giriş muayenesi, genel durumu iyi');
@@ -298,67 +224,22 @@ INSERT INTO public.saglik_kaydi (kayit_id, hayvan_id, tarih, tip, aciklama) OVER
 
 ALTER TABLE public.saglik_kaydi ENABLE TRIGGER ALL;
 
---
--- Name: barinak_barinak_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
 SELECT pg_catalog.setval('public.barinak_barinak_id_seq', 6, true);
-
---
--- Name: basvuru_basvuru_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
 
 SELECT pg_catalog.setval('public.basvuru_basvuru_id_seq', 36, true);
 
---
--- Name: cins_cins_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
 SELECT pg_catalog.setval('public.cins_cins_id_seq', 13, true);
-
---
--- Name: hayvan_durum_log_log_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
 
 SELECT pg_catalog.setval('public.hayvan_durum_log_log_id_seq', 32, true);
 
---
--- Name: hayvan_foto_foto_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
 SELECT pg_catalog.setval('public.hayvan_foto_foto_id_seq', 48, true);
-
---
--- Name: hayvan_hayvan_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
 
 SELECT pg_catalog.setval('public.hayvan_hayvan_id_seq', 20, true);
 
---
--- Name: kullanici_kullanici_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
 SELECT pg_catalog.setval('public.kullanici_kullanici_id_seq', 17, true);
-
---
--- Name: rol_rol_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
 
 SELECT pg_catalog.setval('public.rol_rol_id_seq', 3, true);
 
---
--- Name: saglik_kaydi_kayit_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
 SELECT pg_catalog.setval('public.saglik_kaydi_kayit_id_seq', 27, true);
 
---
--- Name: tur_tur_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
---
-
 SELECT pg_catalog.setval('public.tur_tur_id_seq', 7, true);
-
---
--- PostgreSQL database dump complete
---
-

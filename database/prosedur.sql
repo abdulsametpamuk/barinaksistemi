@@ -1,37 +1,5 @@
--- =====================================================================
---  Hayvan Barınak Sistemi — Stored Procedure'ler ve rapor fonksiyonu
---  Açıklama: database/PROSEDUR.md
---
---    sp_basvuru_karar     (PROCEDURE) başvuruyu onayla / reddet
---    sp_basvuru_olustur   (PROCEDURE) sahiplenme başvurusu oluştur
---    fn_barinak_doluluk   (FUNCTION)  barınak doluluk raporu
---    sp_hayvan_transfer   (PROCEDURE) hayvanı başka barınağa taşı
---
---  Hatalar RAISE EXCEPTION ile Türkçe mesajla verilir (SQLSTATE P0001);
---  uygulama bu mesajı kullanıcıya gösterir.
---  Tekrar çalıştırılabilir (CREATE OR REPLACE).
---  Çalıştırma:
---    psql -U postgres -d BarinakDB -f database/prosedur.sql
---  Önce triggers.sql kurulmuş olmalı (procedure'ler trigger'ları tetikler).
--- =====================================================================
-
 BEGIN;
 
--- ---------------------------------------------------------------------
--- 1) sp_basvuru_karar
---    Bir başvuruyu onaylar veya reddeder. Kontroller:
---      - karar 'Onaylandı' ya da 'Reddedildi' olmalı
---      - başvuru var ve hâlâ 'Beklemede' olmalı
---      - değerlendiren kişinin personel kaydı olmalı
---      - personel yalnızca kendi barınağındaki hayvanı değerlendirir
---        (admin rolündeki kullanıcı tüm barınaklarda değerlendirebilir)
---      - onay için: hayvan sahiplendirilmemiş ve başka onaylı başvurusu yok
---    Karar yazılınca trigger'lar devreye girer:
---      Onaylandı  -> trg_basvuru_onaylandi (hayvan Sahiplendirildi,
---                    diğer bekleyenler Reddedildi) -> trg_hayvan_durum_log
---      Reddedildi -> trg_basvuru_reddedildi (gerekirse hayvan
---                    Sahiplendirilebilir) -> trg_hayvan_durum_log
--- ---------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE sp_basvuru_karar(
     p_basvuru_id  integer,
     p_personel_id integer,
@@ -49,7 +17,6 @@ BEGIN
         RAISE EXCEPTION 'Geçersiz karar: "%". Karar "Onaylandı" veya "Reddedildi" olmalı.', p_karar;
     END IF;
 
-    -- FOR UPDATE: aynı başvuruya aynı anda iki karar verilmesini engeller
     SELECT * INTO v_basvuru FROM basvuru WHERE basvuru_id = p_basvuru_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Başvuru bulunamadı (no: %).', p_basvuru_id;
@@ -90,16 +57,6 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- 2) sp_basvuru_olustur
---    Sahiplenme başvurusu oluşturur. Kontroller:
---      - kullanıcı var ve rolü 'sahiplenici'
---      - hayvan var ve başvuruya açık ('Sahiplendirilebilir' / 'Başvuruda')
---      - kullanıcının bu hayvana bekleyen başvurusu yok
---    Yeni başvurunun numarası INOUT parametresinden döner.
---    Ekleme trg_basvuru_eklendi'yi tetikler (hayvan -> Başvuruda).
--- ---------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE sp_basvuru_olustur(
     p_hayvan_id    integer,
     p_kullanici_id integer,
@@ -142,13 +99,6 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- 3) fn_barinak_doluluk
---    Barınak doluluk raporu. p_barinak_id NULL ise tüm barınaklar
---    (admin), dolu ise yalnızca o barınak (personel).
---    "Barınakta" = sahiplendirilmemiş hayvanlar; doluluk = barınakta / kapasite.
--- ---------------------------------------------------------------------
 DROP FUNCTION IF EXISTS fn_barinak_doluluk(integer);
 CREATE FUNCTION fn_barinak_doluluk(p_barinak_id integer DEFAULT NULL)
 RETURNS TABLE (
@@ -186,16 +136,6 @@ AS $$
      ORDER BY 9 DESC, b.ad;
 $$;
 
-
--- ---------------------------------------------------------------------
--- 4) sp_hayvan_transfer
---    Hayvanı başka bir barınağa taşır. Kontroller:
---      - hayvan var, sahiplendirilmemiş, bekleyen başvurusu yok
---      - hedef barınak var ve mevcut barınaktan farklı
---      - hedef barınakta yer var (sahiplendirilmemiş hayvan < kapasite)
---    Kapasite kuralı başka tablodaki satırları saymayı gerektirdiği için
---    CHECK kısıtıyla yazılamaz; bu yüzden procedure içinde kontrol edilir.
--- ---------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE sp_hayvan_transfer(
     p_hayvan_id       integer,
     p_yeni_barinak_id integer
@@ -219,7 +159,6 @@ BEGIN
         RAISE EXCEPTION '% için değerlendirme bekleyen başvuru var; önce başvurular sonuçlandırılmalı.', v_hayvan.ad;
     END IF;
 
-    -- Hedef barınak kilitlenir: aynı anda iki transfer kapasiteyi aşamasın
     SELECT * INTO v_hedef FROM barinak WHERE barinak_id = p_yeni_barinak_id FOR UPDATE;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Hedef barınak bulunamadı (no: %).', p_yeni_barinak_id;
