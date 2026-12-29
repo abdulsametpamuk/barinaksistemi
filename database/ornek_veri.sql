@@ -48,8 +48,6 @@ INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_t
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (6, 1, 5, 'Şans', 'E', NULL, 'Sahiplendirilebilir');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (7, 2, 2, 'Kar', 'D', '2022-01-12', 'Sahiplendirildi');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (8, 2, 6, 'Fıstık', 'E', '2023-09-30', 'Başvuruda');
-INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (9, 2, 4, 'Zeytin', 'E', '2025-03-05', 'Sahiplendirilebilir');
-INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (10, 2, 5, 'Boncuk', 'D', '2020-07-18', 'Sahiplendirilebilir');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (11, 2, 1, 'Paşa', 'E', NULL, 'Tedavide');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (13, 3, 3, 'Lokum', 'D', '2024-10-01', 'Başvuruda');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (14, 3, 7, 'Max', 'E', '2024-01-14', 'Sahiplendirildi');
@@ -57,6 +55,8 @@ INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_t
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (12, 1, 8, 'Aslan', 'E', '2019-05-22', 'Sahiplendirildi');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (4, 1, 1, 'Minnoş', 'D', '2025-08-20', 'Sahiplendirildi');
 INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (3, 1, 4, 'Duman', 'E', '2024-02-15', 'Başvuruda');
+INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (9, 2, 4, 'Zeytin', 'E', '2025-03-05', 'Başvuruda');
+INSERT INTO public.hayvan (hayvan_id, barinak_id, cins_id, ad, cinsiyet, dogum_tarihi, durum) OVERRIDING SYSTEM VALUE VALUES (10, 2, 5, 'Boncuk', 'D', '2020-07-18', 'Başvuruda');
 
 ALTER TABLE public.hayvan ENABLE TRIGGER ALL;
 
@@ -108,11 +108,9 @@ INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_i
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (9, 13, 8, NULL, '2026-11-26 12:30:00', 'Beklemede');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (10, 13, 9, NULL, '2026-11-27 17:05:00', 'Beklemede');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (11, 14, 9, 5, '2026-07-21 10:00:00', 'Onaylandı');
-INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (3, 2, 6, 2, '2026-11-20 16:45:00', 'Onaylandı');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (4, 2, 8, 2, '2026-11-22 11:00:00', 'Reddedildi');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (13, 10, 6, NULL, '2026-12-05 16:24:20.579689', 'Beklemede');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (14, 9, 6, NULL, '2026-12-06 16:24:50.118128', 'Beklemede');
-INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (15, 3, 6, 2, '2026-12-06 16:29:31.759416', 'Onaylandı');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (29, 15, 6, NULL, '2026-12-27 20:32:26.189581', 'Beklemede');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (30, 12, 6, 2, '2026-12-27 20:32:35.424787', 'Onaylandı');
 INSERT INTO public.basvuru (basvuru_id, hayvan_id, kullanici_id, degerlendiren_id, tarih, durum) OVERRIDING SYSTEM VALUE VALUES (31, 4, 6, 2, '2026-12-27 20:44:55.511404', 'Onaylandı');
@@ -142,6 +140,8 @@ INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, 
 INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (29, 12, 'Başvuruda', 'Sahiplendirildi', '2026-12-27 20:33:13.624541');
 INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (30, 4, 'Başvuruda', 'Sahiplendirildi', '2026-12-27 20:46:29.818785');
 INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (31, 3, 'Sahiplendirilebilir', 'Başvuruda', '2026-12-28 15:41:57.234898');
+INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (33, 9, 'Sahiplendirilebilir', 'Başvuruda', '2026-12-29 18:54:43.642849');
+INSERT INTO public.hayvan_durum_log (log_id, hayvan_id, eski_durum, yeni_durum, degisim_zamani) OVERRIDING SYSTEM VALUE VALUES (34, 10, 'Sahiplendirilebilir', 'Başvuruda', '2026-12-29 18:54:43.642849');
 
 ALTER TABLE public.hayvan_durum_log ENABLE TRIGGER ALL;
 
@@ -230,7 +230,7 @@ SELECT pg_catalog.setval('public.basvuru_basvuru_id_seq', 36, true);
 
 SELECT pg_catalog.setval('public.cins_cins_id_seq', 13, true);
 
-SELECT pg_catalog.setval('public.hayvan_durum_log_log_id_seq', 32, true);
+SELECT pg_catalog.setval('public.hayvan_durum_log_log_id_seq', 34, true);
 
 SELECT pg_catalog.setval('public.hayvan_foto_foto_id_seq', 48, true);
 
